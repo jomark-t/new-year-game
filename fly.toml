@@ -1,10 +1,10 @@
-# fly.toml app configuration file generated for new-year-game on 2026-12-31T17:02:55Z
+# fly.toml app configuration file generated for new-year-game on 2026-12-31T17:14:02Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
 app = 'new-year-game'
-primary_region = 'iad'
+primary_region = 'sin'
 
 [build]
 [[mounts]]

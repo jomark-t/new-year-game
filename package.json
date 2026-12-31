@@ -1,0 +1,1 @@
+{ "name": "new-year-quest", "private": true, "scripts": { "start": "node server.js" } }

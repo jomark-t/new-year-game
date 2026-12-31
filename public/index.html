@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Year Quest for Two</title>
+<meta name="claude:search" content="A two-player co-op party game for a couple on New Year's Day. Players log in with their own PIN, play timed word and matching games that unlock through the day, and build a shared score toward milestone prizes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Patrick+Hand&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--blue:#032b8f;--cream:#f9f0e2;--sun:#e9ef7a;--soft:#4a5a96}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--blue);font:16px/1.45 "DM Sans",system-ui,sans-serif}
+body.blue{background:var(--blue)}
+main{max-width:460px;margin:0 auto;padding:16px}
+h1,h2,.big{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;line-height:1;margin:0}
+h1{font-size:64px}h2{font-size:30px;margin-bottom:8px}
+.hand{font-family:"Patrick Hand",cursive;font-size:21px;line-height:1.2}
+.hero{background:var(--blue);color:var(--cream);border-radius:22px;padding:22px 16px 14px;text-align:center;margin:10px 0}
+body.blue .hero{padding-top:6px}
+.cat{width:150px;max-width:60%;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--cream);color:var(--blue);border:2px solid var(--blue);border-radius:22px;padding:14px 16px;margin:12px 0}
+input{width:100%;font:inherit;padding:12px 16px;border-radius:99px;border:2px solid var(--blue);background:#fffaf1;color:var(--blue);margin:5px 0}
+button{font:inherit;font-weight:700;padding:9px 18px;border-radius:99px;border:2px solid var(--blue);background:var(--blue);color:var(--cream);cursor:pointer}
+button.alt{background:transparent;color:var(--blue)}button:disabled{opacity:.4}
+.mute{color:var(--soft);font-size:14px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.menu{display:flex;align-items:baseline;gap:6px}.menu i{flex:1;border-bottom:2px dotted var(--blue)}
+.bar{height:14px;border:2px solid var(--cream);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--sun)}
+ul{list-style:none;padding:0;margin:8px 0}li{padding:8px 0;border-top:2px dotted var(--blue)}
+.hero li{border-color:#8fa0d8;text-align:left}.hero .mute{color:#c9d2f2}.hero button.alt{color:var(--cream);border-color:var(--cream)}
+.ok{background:var(--sun);color:var(--blue);font-weight:700;padding:0 6px}.score{font-size:84px}
+.pin{display:flex;gap:8px;align-items:stretch;margin-top:5px}.pin input{flex:1;min-width:0;margin:0}.pin button{min-width:92px}
+#f{display:flex;gap:8px}#f input{flex:1;min-width:0;margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.food{display:block;width:200px;max-width:100%;margin:0 auto 6px;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.emo{font-size:52px;text-align:center}
+#msg{position:sticky;top:0;background:var(--cream);min-height:22px;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"><h1>New Year Quest</h1><p class="mute">Loading…</p></main>
+<script>
+"use strict";
+const CAPS="Afghanistan:Kabul|Albania:Tirana|Algeria:Algiers|Andorra:Andorra la Vella|Angola:Luanda|Antigua and Barbuda:Saint John's|Argentina:Buenos Aires|Armenia:Yerevan|Australia:Canberra|Austria:Vienna|Azerbaijan:Baku|Bahamas:Nassau|Bahrain:Manama|Bangladesh:Dhaka|Barbados:Bridgetown|Belarus:Minsk|Belgium:Brussels|Belize:Belmopan|Benin:Porto-Novo|Bhutan:Thimphu|Bolivia:Sucre/La Paz|Bosnia and Herzegovina:Sarajevo|Botswana:Gaborone|Brazil:Brasilia|Brunei:Bandar Seri Begawan|Bulgaria:Sofia|Burkina Faso:Ouagadougou|Burundi:Gitega|Cabo Verde/Cape Verde:Praia|Cambodia:Phnom Penh|Cameroon:Yaounde|Canada:Ottawa|Central African Republic:Bangui|Chad:N'Djamena|Chile:Santiago|China:Beijing|Colombia:Bogota|Comoros:Moroni|Republic of the Congo/Congo:Brazzaville|DR Congo/Democratic Republic of the Congo:Kinshasa|Costa Rica:San Jose|Ivory Coast/Cote d'Ivoire:Yamoussoukro|Croatia:Zagreb|Cuba:Havana|Cyprus:Nicosia|Czechia/Czech Republic:Prague|Denmark:Copenhagen|Djibouti:Djibouti|Dominica:Roseau|Dominican Republic:Santo Domingo|Ecuador:Quito|Egypt:Cairo|El Salvador:San Salvador|Equatorial Guinea:Malabo/Ciudad de la Paz|Eritrea:Asmara|Estonia:Tallinn|Eswatini/Swaziland:Mbabane/Lobamba|Ethiopia:Addis Ababa|Fiji:Suva|Finland:Helsinki|France:Paris|Gabon:Libreville|Gambia:Banjul|Georgia:Tbilisi|Germany:Berlin|Ghana:Accra|Greece:Athens|Grenada:Saint George's|Guatemala:Guatemala City|Guinea:Conakry|Guinea-Bissau:Bissau|Guyana:Georgetown|Haiti:Port-au-Prince|Honduras:Tegucigalpa|Hungary:Budapest|Iceland:Reykjavik|India:New Delhi|Indonesia:Jakarta|Iran:Tehran|Iraq:Baghdad|Ireland:Dublin|Israel:Jerusalem|Italy:Rome|Jamaica:Kingston|Japan:Tokyo|Jordan:Amman|Kazakhstan:Astana|Kenya:Nairobi|Kiribati:Tarawa/South Tarawa|Kosovo:Pristina|Kuwait:Kuwait City|Kyrgyzstan:Bishkek|Laos:Vientiane|Latvia:Riga|Lebanon:Beirut|Lesotho:Maseru|Liberia:Monrovia|Libya:Tripoli|Liechtenstein:Vaduz|Lithuania:Vilnius|Luxembourg:Luxembourg|Madagascar:Antananarivo|Malawi:Lilongwe|Malaysia:Kuala Lumpur/Putrajaya|Maldives:Male|Mali:Bamako|Malta:Valletta|Marshall Islands:Majuro|Mauritania:Nouakchott|Mauritius:Port Louis|Mexico:Mexico City|Micronesia:Palikir|Moldova:Chisinau|Monaco:Monaco|Mongolia:Ulaanbaatar|Montenegro:Podgorica|Morocco:Rabat|Mozambique:Maputo|Myanmar/Burma:Naypyidaw|Namibia:Windhoek|Nauru:Yaren|Nepal:Kathmandu|Netherlands:Amsterdam|New Zealand:Wellington|Nicaragua:Managua|Niger:Niamey|Nigeria:Abuja|North Korea:Pyongyang|North Macedonia:Skopje|Norway:Oslo|Oman:Muscat|Pakistan:Islamabad|Palau:Ngerulmud|Palestine:Ramallah/East Jerusalem|Panama:Panama City|Papua New Guinea:Port Moresby|Paraguay:Asuncion|Peru:Lima|Philippines:Manila|Poland:Warsaw|Portugal:Lisbon|Qatar:Doha|Romania:Bucharest|Russia:Moscow|Rwanda:Kigali|Saint Kitts and Nevis:Basseterre|Saint Lucia:Castries|Saint Vincent and the Grenadines:Kingstown|Samoa:Apia|San Marino:San Marino|Sao Tome and Principe:Sao Tome|Saudi Arabia:Riyadh|Senegal:Dakar|Serbia:Belgrade|Seychelles:Victoria|Sierra Leone:Freetown|Singapore:Singapore|Slovakia:Bratislava|Slovenia:Ljubljana|Solomon Islands:Honiara|Somalia:Mogadishu|South Africa:Pretoria/Cape Town/Bloemfontein|South Korea:Seoul|South Sudan:Juba|Spain:Madrid|Sri Lanka:Colombo/Sri Jayawardenepura Kotte|Sudan:Khartoum|Suriname:Paramaribo|Sweden:Stockholm|Switzerland:Bern|Syria:Damascus|Taiwan:Taipei|Tajikistan:Dushanbe|Tanzania:Dodoma|Thailand:Bangkok|Timor-Leste/East Timor:Dili|Togo:Lome|Tonga:Nukualofa|Trinidad and Tobago:Port of Spain|Tunisia:Tunis|Turkey/Turkiye:Ankara|Turkmenistan:Ashgabat|Tuvalu:Funafuti|Uganda:Kampala|Ukraine:Kyiv/Kiev|United Arab Emirates/UAE:Abu Dhabi|United Kingdom/UK:London|United States/USA:Washington DC/Washington|Uruguay:Montevideo|Uzbekistan:Tashkent|Vanuatu:Port Vila|Vatican City:Vatican City|Venezuela:Caracas|Vietnam:Hanoi|Yemen:Sanaa|Zambia:Lusaka|Zimbabwe:Harare";
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^st\.? /,"saint ").replace(/[^a-z0-9]/g,"");
+const capMap={},countryMap={};
+CAPS.split("|").forEach((p,i)=>{const [c,k]=p.split(":");c.split("/").forEach(n=>countryMap[norm(n)]="n"+i);k.split("/").forEach(n=>capMap[norm(n)]="c"+i)});
+
+const QUIZ=[["Which planet is known as the Red Planet?", "Mars", "Venus", "Jupiter", "Mercury"], ["What is the largest ocean on Earth?", "Pacific", "Atlantic", "Indian", "Arctic"], ["Who painted the Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Raphael", "Vincent van Gogh"], ["How many bones are in an adult human body?", "206", "186", "226", "306"], ["What is the national bird of the Philippines?", "Philippine eagle", "Maya", "Tarsier hawk", "Kalaw"], ["Which volcano in Albay is famous for its near-perfect cone?", "Mayon", "Taal", "Pinatubo", "Bulusan"], ["What is the main ingredient of guacamole?", "Avocado", "Green peas", "Cucumber", "Zucchini"], ["Espresso with steamed milk and a thick layer of foam is a...", "Cappuccino", "Americano", "Affogato", "Ristretto"], ["What gas do plants take in from the air to make food?", "Carbon dioxide", "Oxygen", "Nitrogen", "Hydrogen"], ["What is the chemical symbol for gold?", "Au", "Ag", "Gd", "Go"], ["Who wrote Noli Me Tangere?", "Jose Rizal", "Andres Bonifacio", "Marcelo del Pilar", "Apolinario Mabini"], ["Which is the largest mammal?", "Blue whale", "African elephant", "Giraffe", "Sperm whale"], ["How many strings does a standard guitar have?", "6", "4", "5", "7"], ["In what year did the first iPhone go on sale?", "2007", "2005", "2009", "2010"], ["Which Naga City devotion is celebrated every September?", "Peñafrancia", "Sinulog", "Ati-Atihan", "Panagbenga"], ["What is the hardest natural material?", "Diamond", "Quartz", "Granite", "Topaz"], ["Which country gave the world sushi?", "Japan", "China", "Thailand", "South Korea"], ["How many players per team are on a basketball court?", "5", "6", "7", "4"], ["What is tofu made from?", "Soybeans", "Rice", "Corn", "Mung beans"], ["Which is the longest side of a right triangle?", "Hypotenuse", "Base", "Altitude", "Median"]];
+const MOVIES=[["A poor artist and a rich young woman fall in love on a ship that is doomed to sink.", ["Titanic"]], ["A lion cub runs away after his father's death, then returns to claim his place as king.", ["The Lion King", "Lion King"]], ["A clownfish crosses the ocean to find his son, helped by a very forgetful friend.", ["Finding Nemo"]], ["A boy learns he is a wizard and leaves for a school of magic.", ["Harry Potter and the Sorcerer's Stone", "Harry Potter and the Philosopher's Stone", "Harry Potter", "Sorcerer's Stone", "Philosopher's Stone"]], ["A cowboy doll feels replaced when a space ranger toy arrives.", ["Toy Story"]], ["A rat with a gift for cooking secretly runs a Paris kitchen.", ["Ratatouille"]], ["A grumpy old man ties thousands of balloons to his house and flies away, with a young stowaway.", ["Up"]], ["An ogre and a talkative donkey set out to rescue a princess.", ["Shrek"]], ["Two royal sisters: one has ice powers and accidentally traps her kingdom in winter.", ["Frozen"]], ["A scientist's theme park of cloned dinosaurs goes terribly wrong.", ["Jurassic Park"]], ["A boy is accidentally left home for Christmas and defends his house from two burglars.", ["Home Alone"]], ["A new girl at school joins a clique called the Plastics.", ["Mean Girls"]], ["A girl becomes a student at a school for princes and princesses after learning she is royalty of Genovia.", ["The Princess Diaries", "Princess Diaries"]], ["A teenage girl falls for a vampire in a rainy small town.", ["Twilight"]], ["A girl volunteers to take her sister's place in a televised fight to survive.", ["The Hunger Games", "Hunger Games"]], ["Basketball captain and a brainy new girl surprise their school by auditioning for the musical.", ["High School Musical", "HSM"]]];
+const FOOD=[["Sushi: which country is it from?", "Japan", "China", "South Korea", "Thailand"], ["Pizza: which country is it from?", "Italy", "United States", "Greece", "France"], ["Tacos: which country is it from?", "Mexico", "Spain", "Peru", "Brazil"], ["Paella: which country is it from?", "Spain", "Portugal", "Italy", "Mexico"], ["Pho: which country is it from?", "Vietnam", "Thailand", "China", "Cambodia"], ["Pad Thai: which country is it from?", "Thailand", "Vietnam", "Malaysia", "Indonesia"], ["Kimchi: which country is it from?", "South Korea", "Japan", "China", "Mongolia"], ["Poutine: which country is it from?", "Canada", "United States", "Belgium", "United Kingdom"], ["Baguette: which country is it from?", "France", "Italy", "Belgium", "Switzerland"], ["Pretzel: which country is it from?", "Germany", "Austria", "Netherlands", "Denmark"], ["Biryani: which country is it from?", "India", "Iran", "Saudi Arabia", "Nepal"], ["Ceviche: which country is it from?", "Peru", "Mexico", "Chile", "Spain"], ["Nasi Lemak: which country is it from?", "Malaysia", "Indonesia", "Thailand", "Sri Lanka"], ["Feijoada: which country is it from?", "Brazil", "Portugal", "Argentina", "Colombia"]];
+const FOODPIC=["<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Sushi\"><path d=\"M27 55v35q28 18 56 0V55z\" fill=\"#1f3b2c\"/><ellipse cx=\"55\" cy=\"55\" rx=\"28\" ry=\"16\" fill=\"#fffaf1\"/><ellipse cx=\"55\" cy=\"55\" rx=\"13\" ry=\"8\" fill=\"#d9482b\"/><path d=\"M92 55v35q28 18 56 0V55z\" fill=\"#1f3b2c\"/><ellipse cx=\"120\" cy=\"55\" rx=\"28\" ry=\"16\" fill=\"#fffaf1\"/><ellipse cx=\"120\" cy=\"55\" rx=\"13\" ry=\"8\" fill=\"#d9482b\"/><path d=\"M140 112 190 30M152 118 196 46\" fill=\"none\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Pizza\"><path d=\"M40 35q60-25 120 0L100 125z\" fill=\"#f2c14e\"/><path d=\"M40 35q60-25 120 0l-7 13q-53-22-106 0z\" fill=\"#d99a55\"/><circle cx=\"80\" cy=\"60\" r=\"9\" fill=\"#d9482b\"/><circle cx=\"118\" cy=\"62\" r=\"9\" fill=\"#d9482b\"/><circle cx=\"100\" cy=\"90\" r=\"9\" fill=\"#d9482b\"/><path d=\"M105 48q10-8 14 0-8 9-14 0z\" fill=\"#4f9a4a\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Tacos\"><path d=\"M30 105q70-120 140 0z\" fill=\"#f2c14e\"/><path d=\"M45 80q8-20 20-12 4-18 20-12 10-18 28-4 18-6 20 12 18-2 20 18\" fill=\"#4f9a4a\" stroke-width=\"9\"/><circle cx=\"75\" cy=\"72\" r=\"8\" fill=\"#d9482b\"/><circle cx=\"120\" cy=\"68\" r=\"8\" fill=\"#d9482b\"/><path d=\"M30 105q70-105 140 0z\" fill=\"#f2c14e\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Paella\"><path d=\"M22 72H8M178 72h14\" fill=\"none\"/><ellipse cx=\"100\" cy=\"72\" rx=\"80\" ry=\"42\" fill=\"#555\"/><ellipse cx=\"100\" cy=\"72\" rx=\"68\" ry=\"33\" fill=\"#f2c14e\"/><path d=\"M60 62q18-12 24 6-10-8-16 2zM118 80q20-10 22 8-10-9-16 1z\" fill=\"#d9482b\"/><path d=\"M96 50q14 4 10 18-12-4-10-18zM78 88q14 0 18 14-14 2-18-14z\" fill=\"#1f3b2c\"/><circle cx=\"128\" cy=\"58\" r=\"5\" fill=\"#4f9a4a\"/><circle cx=\"105\" cy=\"86\" r=\"5\" fill=\"#4f9a4a\"/><circle cx=\"62\" cy=\"82\" r=\"5\" fill=\"#4f9a4a\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Pho\"><path d=\"M25 60q5 55 75 55t75-55z\" fill=\"#fffaf1\"/><ellipse cx=\"100\" cy=\"60\" rx=\"75\" ry=\"20\" fill=\"#e8c27a\"/><path d=\"M55 60q15-12 30 0t30 0 30 0M65 68q15-10 30 0t30 0\" fill=\"none\"/><ellipse cx=\"75\" cy=\"54\" rx=\"16\" ry=\"8\" fill=\"#a5553f\"/><ellipse cx=\"108\" cy=\"50\" rx=\"16\" ry=\"8\" fill=\"#a5553f\"/><path d=\"M128 58q4-22 24-18-4 20-24 18z\" fill=\"#4f9a4a\"/><circle cx=\"52\" cy=\"56\" r=\"7\" fill=\"#d9482b\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Pad Thai\"><ellipse cx=\"100\" cy=\"85\" rx=\"85\" ry=\"35\" fill=\"#fffaf1\"/><path d=\"M45 85q20-40 40-8t40-10 30 18M55 95q20-30 40-2t45-8M65 75q25-25 50 0\" fill=\"none\" stroke-width=\"6\"/><path d=\"M62 70q16-18 24 4-12-6-24-4zM108 62q18-14 24 8-12-8-24-8z\" fill=\"#f08a5d\"/><path d=\"M140 95l30-8-8 24z\" fill=\"#4f9a4a\"/><circle cx=\"92\" cy=\"88\" r=\"4\" fill=\"#d99a55\"/><circle cx=\"112\" cy=\"95\" r=\"4\" fill=\"#d99a55\"/><circle cx=\"78\" cy=\"98\" r=\"4\" fill=\"#d99a55\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Kimchi\"><path d=\"M25 60q5 55 75 55t75-55z\" fill=\"#fffaf1\"/><ellipse cx=\"100\" cy=\"60\" rx=\"75\" ry=\"20\" fill=\"#b93420\"/><path d=\"M50 62q0-30 28-22 10-24 36-6 30-10 34 26-48 18-98 2z\" fill=\"#d9482b\"/><path d=\"M70 56q10-18 22-14M100 52q14-20 28-10M122 62q10-12 20-8\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"88\" cy=\"48\" r=\"3\" fill=\"#f2c14e\"/><circle cx=\"132\" cy=\"54\" r=\"3\" fill=\"#f2c14e\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Poutine\"><rect x=\"50\" y=\"38\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(-20 50 38)\"/><rect x=\"72\" y=\"25\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(-5 72 25)\"/><rect x=\"92\" y=\"30\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(10 92 30)\"/><rect x=\"112\" y=\"22\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(-12 112 22)\"/><rect x=\"130\" y=\"35\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(20 130 35)\"/><rect x=\"148\" y=\"40\" width=\"12\" height=\"55\" rx=\"3\" fill=\"#f2c14e\" transform=\"rotate(28 148 40)\"/><path d=\"M35 65h130l-15 55H50z\" fill=\"#d9482b\"/><path d=\"M48 65q10-22 30-10 18-20 42-4 26-8 32 14z\" fill=\"#8a5a2b\"/><circle cx=\"80\" cy=\"56\" r=\"7\" fill=\"#fffaf1\"/><circle cx=\"115\" cy=\"54\" r=\"7\" fill=\"#fffaf1\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Baguette\"><g transform=\"rotate(-24 100 70)\"><rect x=\"12\" y=\"50\" width=\"176\" height=\"40\" rx=\"20\" fill=\"#d99a55\"/><path d=\"M48 54l18 30M84 54l18 30M120 54l18 30M154 56l14 24\" fill=\"none\"/></g></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Pretzel\"><path d=\"M80 108C10 90 20 15 65 22c35 8 35 55 55 86M120 108c70-18 60-93 15-86-35 8-35 55-55 86\" fill=\"none\" stroke=\"#032b8f\" stroke-width=\"24\"/><path d=\"M80 108C10 90 20 15 65 22c35 8 35 55 55 86M120 108c70-18 60-93 15-86-35 8-35 55-55 86\" fill=\"none\" stroke=\"#d99a55\" stroke-width=\"16\"/><circle cx=\"55\" cy=\"45\" r=\"2\" fill=\"#fffaf1\"/><circle cx=\"146\" cy=\"46\" r=\"2\" fill=\"#fffaf1\"/><circle cx=\"45\" cy=\"75\" r=\"2\" fill=\"#fffaf1\"/><circle cx=\"156\" cy=\"75\" r=\"2\" fill=\"#fffaf1\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Biryani\"><path d=\"M25 60q5 55 75 55t75-55z\" fill=\"#fffaf1\"/><ellipse cx=\"100\" cy=\"60\" rx=\"75\" ry=\"20\" fill=\"#f2c14e\"/><path d=\"M42 60q10-32 36-24 14-20 42-4 30-6 38 28-56 18-116 0z\" fill=\"#f2c14e\"/><ellipse cx=\"80\" cy=\"50\" rx=\"17\" ry=\"11\" fill=\"#8a5a2b\"/><ellipse cx=\"125\" cy=\"52\" rx=\"15\" ry=\"10\" fill=\"#8a5a2b\"/><path d=\"M96 42q12-16 22-2-12 10-22 2z\" fill=\"#4f9a4a\"/><circle cx=\"62\" cy=\"58\" r=\"4\" fill=\"#d9482b\"/><circle cx=\"104\" cy=\"62\" r=\"4\" fill=\"#d9482b\"/><path d=\"M55 52l8-3M112 40l8 3M140 62l8-2\" fill=\"none\" stroke-width=\"3\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Ceviche\"><path d=\"M40 45h120q-8 50-60 52-52-2-60-52zM100 97v28M70 127h60\" fill=\"#fffaf1\"/><rect x=\"62\" y=\"38\" width=\"17\" height=\"15\" rx=\"3\" fill=\"#fffaf1\"/><rect x=\"88\" y=\"30\" width=\"17\" height=\"15\" rx=\"3\" fill=\"#fffaf1\"/><rect x=\"114\" y=\"39\" width=\"17\" height=\"15\" rx=\"3\" fill=\"#fffaf1\"/><rect x=\"92\" y=\"52\" width=\"17\" height=\"15\" rx=\"3\" fill=\"#fffaf1\"/><path d=\"M58 52q14-18 26-2M118 58q14-18 26-6\" fill=\"none\" stroke-width=\"5\"/><path d=\"M150 45a20 20 0 0 1-32-14z\" fill=\"#4f9a4a\"/><circle cx=\"78\" cy=\"62\" r=\"5\" fill=\"#d9482b\"/><circle cx=\"126\" cy=\"65\" r=\"5\" fill=\"#4f9a4a\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Nasi Lemak\"><ellipse cx=\"100\" cy=\"80\" rx=\"88\" ry=\"48\" fill=\"#4f9a4a\"/><ellipse cx=\"100\" cy=\"80\" rx=\"74\" ry=\"38\" fill=\"#fffaf1\"/><path d=\"M62 82q0-35 35-35t35 35z\" fill=\"#fffaf1\"/><ellipse cx=\"147\" cy=\"75\" rx=\"17\" ry=\"21\" fill=\"#fffaf1\"/><circle cx=\"147\" cy=\"77\" r=\"8\" fill=\"#f2c14e\"/><ellipse cx=\"60\" cy=\"96\" rx=\"20\" ry=\"11\" fill=\"#d9482b\"/><ellipse cx=\"88\" cy=\"100\" rx=\"10\" ry=\"7\" fill=\"#4f9a4a\"/><ellipse cx=\"108\" cy=\"103\" rx=\"10\" ry=\"7\" fill=\"#4f9a4a\"/><ellipse cx=\"128\" cy=\"99\" rx=\"10\" ry=\"7\" fill=\"#4f9a4a\"/><path d=\"M44 68l18-8M46 76l20-6\" fill=\"none\" stroke-width=\"5\"/></svg>", "<svg class=\"food\" viewBox=\"0 0 200 140\" role=\"img\" aria-label=\"Drawing of Feijoada\"><path d=\"M28 62H12M172 62h16\" fill=\"none\"/><path d=\"M28 60q4 62 72 62t72-62z\" fill=\"#8a5a2b\"/><ellipse cx=\"100\" cy=\"60\" rx=\"72\" ry=\"20\" fill=\"#2b1a14\"/><ellipse cx=\"58\" cy=\"56\" rx=\"7\" ry=\"4\" fill=\"#6b3a2a\"/><ellipse cx=\"76\" cy=\"66\" rx=\"7\" ry=\"4\" fill=\"#6b3a2a\"/><ellipse cx=\"98\" cy=\"52\" rx=\"7\" ry=\"4\" fill=\"#6b3a2a\"/><ellipse cx=\"120\" cy=\"68\" rx=\"7\" ry=\"4\" fill=\"#6b3a2a\"/><ellipse cx=\"142\" cy=\"58\" rx=\"7\" ry=\"4\" fill=\"#6b3a2a\"/><ellipse cx=\"84\" cy=\"52\" rx=\"13\" ry=\"7\" fill=\"#d9482b\"/><ellipse cx=\"122\" cy=\"52\" rx=\"13\" ry=\"7\" fill=\"#d9482b\"/><path d=\"M150 108a22 22 0 0 0 36-18z\" fill=\"#f08a2e\"/></svg>"];
+const TOONS=[["🧽🍍🍔", "A cheerful fry cook who lives under the sea.", ["SpongeBob SquarePants"], ["SpongeBob", "SquarePants", "Bob"]], ["⭐🪨😴", "His best friend who lives under a rock.", ["Patrick Star"], ["Patrick"]], ["💪🕶️💇", "A muscle man with tall hair who keeps failing to get a date.", ["Johnny Bravo"], ["Johnny", "Bravo"]], ["⚔️🥋⏳", "A warrior thrown into the future, trying to get back to the past.", ["Samurai Jack"], ["Jack", "Samurai"]], ["📟🦸‍♀️🐹", "A cheerleader who saves the world between classes.", ["Kim Possible"], ["Kim", "Possible"]], ["👻👦🟢", "A teen who became half ghost after a lab accident.", ["Danny Phantom", "Danny Fenton"], ["Danny", "Phantom", "Fenton"]], ["🧢🧚🧚‍♂️", "A boy with a buck-toothed grin and two fairy godparents.", ["Timmy Turner"], ["Timmy", "Turner"]], ["🧠🚀🐕", "A boy genius with a robot dog and very tall hair.", ["Jimmy Neutron"], ["Jimmy", "Neutron"]], ["⌚👽👦", "A kid whose watch lets him turn into aliens.", ["Ben Tennyson", "Ben 10"], ["Ben", "Tennyson"]], ["🐒🧠😈", "A villain monkey who battles three little superheroes.", ["Mojo Jojo"], ["Mojo", "Jojo"]], ["🦆⚓😤", "A short-tempered sailor bird.", ["Donald Duck"], ["Donald", "Duck"]], ["🐶😱🏚️", "A pink pup who protects his owners despite being terrified.", ["Courage the Cowardly Dog"], ["Courage", "Cowardly Dog"]], ["🐕🔍🥪", "A big dog who solves mysteries and loves snacks.", ["Scooby-Doo"], ["Scooby"]], ["🐭🔴🧤", "The cheerful mouse with white gloves.", ["Mickey Mouse"], ["Mickey", "Mouse"]]];
+const QS=["Coffee or milk tea for a perfect afternoon?","Beach or mountains for our next trip?","Favorite comfort food?","One place we should visit in 2027?","Who says sorry first?","Our best memory of 2026 in one word?","Dream Sunday activity?","Who is more likely to sleep early?"];
+const GAMES=[
+{h:6,t:"Cartoon Throwback: Who's That?",d:"You each get 7 characters. Guess from the picture clue. Full name: 3 points. Part of the name: 2 points, and you can still try for the full name.",type:"toon"},
+{h:9,t:"General Knowledge",d:"You each get 10 different questions, one try each. 2 points per correct answer, all added to your team score.",type:"quiz"},
+{h:12,t:"Lunch: Where's It From?",d:"You each get 7 different dishes. Pick the country of origin. One try each, 3 points per correct answer.",type:"food"},
+{h:15,t:"Merienda: Name That Movie",d:"You each get 8 different movies. Read the clue and type the title. Guess as many times as you need. 2 points each.",type:"movie"},
+{h:18,t:"Do We Match?",d:"Answer without peeking. Answers show once you've both replied, then decide together if they match. 5 points per match.",type:"match"},
+{h:21,t:"Thank You 2026, Hello 2027",d:"Each write gratitude notes and wishes for 2027. Partner taps ✓ after reading. 3 points each, up to 10 answers together.",type:"list",cap:5,pts:3}];
+const NAMES={1:"Jomark",2:"Maxine"};
+const svg=(d,l)=>`<svg class="cat" viewBox="0 0 160 130" role="img" aria-label="${l}">${d}</svg>`;
+const PARTY=svg('<path d="M45 62 40 34l24 13q16-5 32 0l24-13-5 28q9 14 4 30-10 25-39 25t-39-25q-5-16 4-30z"/><path d="M68 44 82 8l14 37M75 27l15 3"/><circle cx="82" cy="6" r="4"/><path d="M58 74q6-8 12 0M90 74q6-8 12 0M74 88q6 7 6 0 0 7 6 0M22 80l24 5M22 96l24-4M138 80l-24 5M138 96l-24-4"/><path d="M18 30l8 8M14 52h11M142 30l-8 8M146 52h-11"/>',"Cat in a party hat");
+const MUG=svg('<path d="M35 66h82l-7 50q-2 8-10 8H52q-8 0-10-8zM117 76q27-2 22 17-4 14-27 12"/><path d="M50 66q-8-14-2-28l-1-24 20 14q9-3 18 0l20-14-1 24q7 14-2 28"/><path d="M62 45h9M82 45h9M72 54q4 5 5 0 1 5 5 0M57 66v9q5 6 11 0v-9M86 66v9q5 6 11 0v-9"/>',"Cat sitting in a mug");
+const unlockAt=h=>Date.parse("2027-01-01T"+String(h).padStart(2,"0")+":00:00+08:00");
+const DEFPRIZES=[[60,"Coffee date"],[110,"Snack run together"],[160,"Massage for each other"],[200,"Grand prize: a date we plan for January"]];
+
+let docs={},db=null,me=null,view="home",gi=0,flash="";
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return String(h>>>0)};
+const LS="nyquest2027";
+const local=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}};
+let token=null;
+try{const k=JSON.parse(localStorage.getItem("nyq-session"));if(k){token=k.token;me=k.me}}catch(e){}
+const session=()=>{try{token?localStorage.setItem("nyq-session",JSON.stringify({token,me})):localStorage.removeItem("nyq-session")}catch(e){}};
+const api=(path,body)=>fetch(path,{method:body?"POST":"GET",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:body&&JSON.stringify(body)});
+async function put(id,data){
+  try{const r=await api("/api/doc",{id,data});if(!r.ok)throw 0;docs[id]=data;return true}
+  catch(e){say("Could not save. Check your signal and try again.");return false}
+}
+let last="";
+async function sync(){
+  if(!token)return;
+  try{const r=await api("/api/docs");
+    if(r.status===401){token=me=null;session();screen();return}
+    const t=await r.text();if(r.ok&&t!==last){const first=!last;last=t;docs=JSON.parse(t);first?screen():refresh()}
+  }catch(e){}
+}
+const say=t=>{flash=t;const m=$("#msg");if(m)m.textContent=t};
+const P=n=>docs["player-"+n]&&{...docs["player-"+n],name:NAMES[n]};
+const all=pre=>Object.keys(docs).filter(k=>k.startsWith(pre)).map(k=>({id:k,...docs[k]}));
+const prizes=()=>docs.config?.prizes||DEFPRIZES;
+function score(who){
+  let s=0;
+  GAMES.forEach((g,i)=>{
+    if(g.type==="list") all("a"+i+"-").forEach(a=>{if(a.ok&&(!who||a.by===who))s+=g.pts});
+    else if(g.type==="quiz"){ if(!who) QUIZ.forEach((q,n)=>{if(docs["g"+n]?.pick===q[1])s+=2}) }
+    else if(g.type==="toon"){ if(!who) TOONS.forEach((c,n)=>{const a=docs["c"+n];if(a)s+=a.full?3:2}) }
+    else if(g.type==="food"){ if(!who) FOOD.forEach((q,n)=>{if(docs["f"+n]?.pick===q[1])s+=3}) }
+    else if(g.type==="movie"){ if(!who) MOVIES.forEach((m,n)=>{if(docs["v"+n])s+=2}) }
+    else if(!who) QS.forEach((q,n)=>{if(docs["m"+n+"-ok"]?.yes)s+=5});
+  });return s;
+}
+
+function screen(){
+  if(!me||!P(me)) return loginScreen();
+  document.body.className="";
+  const t=score(),ps=prizes(),max=ps[ps.length-1][0];
+  let out=`<div class="row"><b class="hand">Hi, ${esc(P(me).name)}!</b><button class="alt" data-act="out">Log out</button></div>
+  <div class="mute">Synced across your phones</div>`;
+  if(view==="home"){
+    out+=`<div class="hero">${MUG}<div class="hand">Team score</div><div class="big score">${t}</div><div class="bar"><i style="width:${Math.min(100,t/max*100)}%"></i></div>
+    <div class="hand">Jomark + Maxine, one team</div>
+    <ul>${ps.map(p=>`<li>${t>=p[0]?"🎁":"🔒"} <span class="${t>=p[0]?"ok":""}">${p[0]} pts</span> ${esc(p[1])}</li>`).join("")}</ul>
+    <button class="alt" data-act="prizes">Edit prizes</button></div><h2>Today's Menu</h2>`;
+    GAMES.forEach((g,i)=>{const open=Date.now()>=unlockAt(g.h),left=unlockAt(g.h)-Date.now();
+      const top=g.type==="list"?g.cap*g.pts*2:g.type==="quiz"?QUIZ.length*2:g.type==="movie"?MOVIES.length*2:g.type==="toon"?TOONS.length*3:g.type==="food"?FOOD.length*3:QS.length*5;
+      out+=`<div class="card"><div class="menu"><b class="hand">${g.t}</b><i></i><b>${top} pts</b></div><div class="row"><span class="mute">${g.h>12?g.h-12+" PM":g.h===12?"12 NN":g.h+" AM"}${open?" · Now serving":" · in "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m"}</span><button data-act="play" data-i="${i}" ${open?"":"disabled"}>${open?"Play":"🔒"}</button></div></div>`});
+  }else if(view==="prizes"){
+    out+=`<div class="card"><h2>Our prizes</h2>${prizes().map((p,i)=>`<label class="mute">At ${p[0]} points<input id="pz${i}" maxlength="80" value="${esc(p[1])}"></label>`).join("")}<button data-act="savepz">Save prizes</button> <button class="alt" data-act="home">Back</button></div>`;
+  }else{
+    const g=GAMES[gi];
+    out+=`<button class="alt" data-act="home">← All games</button><div class="card"><h2>${g.t}</h2><p class="hand">${g.d}</p><p>Team score: <b id="ts"></b></p>`;
+    if(g.type==="list") out+=`<form id="f"><input id="ans" autocomplete="off" maxlength="140" placeholder="Type one answer"><button>Add</button></form>`;
+    out+=`<p id="msg" role="status">${esc(flash)}</p><div id="list"></div></div>`;
+  }
+  app.innerHTML=out; if(view==="game") patch();
+}
+function patch(){
+  const g=GAMES[gi];$("#ts").textContent=score();
+  if(g.type==="list"){
+    const mine=all("a"+gi+"-").sort((a,b)=>b.at-a.at);
+    $("#list").innerHTML=`<ul>${mine.map(a=>`<li class="row"><span>${esc(a.text)} <span class="mute">· ${esc(P(a.by)?.name||"")}</span></span>${a.ok?`<span class="ok">+${g.pts}</span>`:a.by!==me?`<button data-act="ok" data-id="${a.id}">✓</button>`:`<span class="mute">waiting ✓</span>`}</li>`).join("")}</ul>`;
+    return;
+  }
+  if(g.type==="quiz"||g.type==="food"){
+    const food=g.type==="food",pre=food?"f":"g",pts=food?3:2;
+    $("#list").innerHTML=(food?FOOD:QUIZ).map((q,n)=>{if(n%2!==me-1)return "";const a=docs[pre+n],opts=q.slice(1),r=(n*3+1)%4;
+      const body=a?`<div>${a.pick===q[1]?`<span class="ok">Correct! +${pts}</span>`:`Oops, you picked ${esc(a.pick)}. Answer: <b>${esc(q[1])}</b>`}</div>`
+        :`<div class="opts">${opts.slice(r).concat(opts.slice(0,r)).map(o=>`<button class="alt" data-act="pick" data-pre="${pre}" data-n="${n}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+      return `<div class="card">${food?FOODPIC[n]:""}<b>${(n>>1)+1}. ${esc(q[0])}</b>${body}</div>`}).join("");
+    return;
+  }
+  if(g.type==="toon"){
+    const box=$("#list"),typed={},focus=document.activeElement?.id;box.querySelectorAll("input").forEach(e=>typed[e.id]=e.value);
+    box.innerHTML=TOONS.map((c,n)=>{if(n%2!==me-1)return "";const a=docs["c"+n];
+      return `<div class="card"><div class="emo" aria-hidden="true">${c[0]}</div><b>${(n>>1)+1}.</b> ${esc(c[1])}${a?.full?`<div><span class="ok">${esc(c[2][0])} +3</span></div>`:`${a?`<div><span class="ok">Partly right: ${esc(a.text)} +2</span></div>`:""}<div class="pin"><input id="q${n}" maxlength="80" autocomplete="off" placeholder="${a?"Full name for 3 pts":"Character name"}"><button data-act="toon" data-n="${n}">Guess</button></div>`}</div>`}).join("");
+    Object.keys(typed).forEach(id=>{const e=$("#"+id);if(e&&!docs["c"+id.slice(1)])e.value=typed[id]});
+    if(focus&&focus[0]==="q")$("#"+focus)?.focus();
+    return;
+  }
+  if(g.type==="movie"){
+    const box=$("#list"),typed={},focus=document.activeElement?.id;box.querySelectorAll("input").forEach(e=>typed[e.id]=e.value);
+    box.innerHTML=MOVIES.map((m,n)=>n%2!==me-1?"":`<div class="card"><b>${(n>>1)+1}.</b> ${esc(m[0])}${docs["v"+n]?`<div><span class="ok">${esc(m[1][0])} +2</span></div>`:`<div class="pin"><input id="q${n}" maxlength="80" autocomplete="off" placeholder="Movie title"><button data-act="guess" data-n="${n}">Guess</button></div>`}</div>`).join("");
+    Object.keys(typed).forEach(id=>{const e=$("#"+id);if(e)e.value=typed[id]});
+    if(focus&&focus[0]==="q")$("#"+focus)?.focus();
+    return;
+  }
+  const box=$("#list"),typed={};box.querySelectorAll("input").forEach(e=>typed[e.id]=e.value);
+  const focus=document.activeElement?.id;
+  box.innerHTML=QS.map((q,n)=>{const a=docs["m"+n+"-1"],b=docs["m"+n+"-2"],mine=docs["m"+n+"-"+me],v=docs["m"+n+"-ok"];
+    let body;
+    if(a&&b) body=`<div>${esc(P(1).name)}: <b>${esc(a.text)}</b><br>${esc(P(2).name)}: <b>${esc(b.text)}</b></div>`+(v?`<span class="${v.yes?"ok":"mute"}">${v.yes?"Match! +5":"No match"}</span>`:`<button data-act="match" data-n="${n}" data-y="1">We match</button> <button class="alt" data-act="match" data-n="${n}" data-y="0">Nope</button>`);
+    else if(mine) body=`<span class="mute">Locked in. Waiting for your partner…</span>`;
+    else body=`<input id="q${n}" maxlength="80" autocomplete="off"><button data-act="lock" data-n="${n}">Lock in</button>`;
+    return `<div class="card"><b>${q}</b><br>${body}</div>`}).join("");
+  Object.keys(typed).forEach(id=>{const e=$("#"+id);if(e)e.value=typed[id]});
+  if(focus&&focus[0]==="q")$("#"+focus)?.focus();
+}
+function loginScreen(){
+  document.body.className="blue";app.innerHTML=`<div class="hero">${PARTY}<h1>New<br>Year<br>Quest</h1><p class="hand">Come for the games,<br>stay for the kilig</p></div>`+[1,2].map(n=>{const p=P(n);
+    return `<form class="card" data-n="${n}"><h2>${NAMES[n]}</h2>
+    <div class="pin"><input id="pin${n}" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Your 4-digit PIN" required autocomplete="off">
+    <button>Log in</button></div></form>`}).join("")+`<div class="hero"><p id="msg" role="status">${esc(flash)}</p><span class="mute">Jan 1, 2027 · a co-op game for two</span></div>`;
+}
+const go=v=>{view=v;flash="";screen();scrollTo(0,0)};
+app.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(e.target.id==="f"){
+    const g=GAMES[gi],inp=$("#ans"),text=inp.value.trim();if(!text)return;
+    if(all("a"+gi+"-").length>=g.cap*2)return say("Game complete! You two maxed it out.");
+    const known=g.map?g.map[norm(text)]:null;
+    const key=known||(!g.map||g.open?norm(text)||hash(text):null);
+    if(!key)return say("Not on the list. Check the spelling.");
+    const id="a"+gi+"-"+key;
+    if(docs[id])return say("Already taken! Try another.");
+    if(await put(id,{by:me,text,ok:!!known,at:Date.now()})){inp.value="";say(known?"Correct! +"+g.pts:"Added. Ask your partner to ✓ it.");patch()}
+    return;
+  }
+  const n=+e.target.dataset.n,pin=$("#pin"+n).value;
+  try{const r=await api("/api/login",{n,pin});
+    if(!r.ok)return say(r.status===429?"Too many tries. Wait 15 minutes.":"Wrong PIN.");
+    token=(await r.json()).token;me=n;session();last="";flash="";await sync();
+  }catch(e){say("No connection. Try again.")}
+});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".card .pin")&&!e.target.closest("form"))e.target.nextElementSibling.click()});
+app.addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;const d=b.dataset;
+  if(d.act==="out"){me=token=null;session();docs={};last="";go("home")}
+  else if(d.act==="home")go("home");
+  else if(d.act==="prizes")go("prizes");
+  else if(d.act==="play"){gi=+d.i;go("game")}
+  else if(d.act==="savepz"){const prizesNew=prizes().map((p,i)=>({0:p[0],1:$("#pz"+i).value.trim()||p[1]}));
+    if(await put("config",{prizes:prizesNew}))go("home")}
+  else if(d.act==="ok"){const {id,...a}=docs[d.id]?{id:d.id,...docs[d.id]}:{};if(a.by&&await put(id,{...a,ok:true}))patch()}
+  else if(d.act==="pick"){if(!docs[d.pre+d.n]&&await put(d.pre+d.n,{pick:d.o,by:me}))patch()}
+  else if(d.act==="toon"){const t=$("#q"+d.n).value.trim(),c=TOONS[d.n],is=l=>l.some(x=>norm(x)===norm(t));if(!t)return;
+    const full=is(c[2]);if(!full&&!is(c[3]))return say("Not quite, try again!");
+    if(!full&&docs["c"+d.n])return say("Already counted. Try the full name!");
+    if(await put("c"+d.n,{text:t,full,by:me})){say(full?"Full name! +3":"Partly right! +2");patch()}}
+  else if(d.act==="guess"){const t=$("#q"+d.n).value.trim(),k=x=>norm(x).replace(/^the/,"");if(!t)return;
+    if(!MOVIES[d.n][1].some(x=>k(x)===k(t)))return say("Not quite, try again!");
+    if(await put("v"+d.n,{text:t,by:me})){say("Correct! +2");patch()}}
+  else if(d.act==="lock"){const t=$("#q"+d.n).value.trim();if(t&&await put("m"+d.n+"-"+me,{text:t}))patch()}
+  else if(d.act==="match"){if(await put("m"+d.n+"-ok",{yes:d.y==="1"}))patch()}
+});
+function refresh(){ if(me&&view==="game")patch(); else if(view==="home"&&(me||!app.contains(document.activeElement)||document.activeElement.tagName!=="INPUT"))screen(); }
+setInterval(()=>{if(me&&view==="home")screen()},30000);
+screen();sync();setInterval(sync,3000);
+</script>
+</body>
+</html>

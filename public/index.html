@@ -59,7 +59,7 @@ const GAMES=[
 {h:12,t:"Lunch: Where's It From?",d:"You each get 7 different dishes. Pick the country of origin. One try each, 3 points per correct answer.",type:"food"},
 {h:15,t:"Merienda: Name That Movie",d:"You each get 8 different movies. Read the clue and type the title. Guess as many times as you need. 2 points each.",type:"movie"},
 {h:18,t:"Do We Match?",d:"Answer without peeking. Answers show once you've both replied, then decide together if they match. 5 points per match.",type:"match"},
-{h:21,t:"Draw It Badly",d:"Draw your 5 secret words, then guess your partner's 5 masterpieces. No letters allowed! 3 points for every drawing guessed.",type:"draw"}];
+{h:21,t:"Draw It Badly",d:"Make 5 secret drawings with their answers, then guess your partner's 5 masterpieces. No letters allowed! 3 points for every drawing guessed.",type:"draw"}];
 const NAMES={1:"Jomark",2:"Maxine"};
 const svg=(d,l)=>`<svg class="cat" viewBox="0 0 160 130" role="img" aria-label="${l}">${d}</svg>`;
 const PARTY=svg('<path d="M45 62 40 34l24 13q16-5 32 0l24-13-5 28q9 14 4 30-10 25-39 25t-39-25q-5-16 4-30z"/><path d="M68 44 82 8l14 37M75 27l15 3"/><circle cx="82" cy="6" r="4"/><path d="M58 74q6-8 12 0M90 74q6-8 12 0M74 88q6 7 6 0 0 7 6 0M22 80l24 5M22 96l24-4M138 80l-24 5M138 96l-24-4"/><path d="M18 30l8 8M14 52h11M142 30l-8 8M146 52h-11"/>',"Cat in a party hat");
@@ -149,10 +149,10 @@ function patch(){
     if(pen) return;
     const box=$("#list"),typed={},focus=document.activeElement?.id;box.querySelectorAll("input").forEach(e=>typed[e.id]=e.value);
     const ids=WORDS.map((w,n)=>n),next=ids.find(n=>n%2===me-1&&!docs["d"+n]);
-    let h=next===undefined?`<p class="hand">All your drawings are in!</p>`:`<div class="card"><b>Draw this (keep it secret): ${esc(WORDS[next][0])}</b><canvas id="pad" data-n="${next}" width="300" height="300"></canvas><button data-act="send">Send drawing</button> <button class="alt" data-act="wipe">Clear</button></div>`;
+    let h=next===undefined?`<p class="hand">All your drawings are in!</p>`:`<div class="card"><b>Secret drawing. Idea: ${esc(WORDS[next][0])}, or anything you like</b><canvas id="pad" data-n="${next}" width="300" height="300"></canvas><input id="qa${next}" maxlength="40" autocomplete="off" placeholder="Correct answer (required)"><button data-act="send">Send drawing</button> <button class="alt" data-act="wipe">Clear</button></div>`;
     h+=`<h2>Guess your partner's art</h2>`;
     const theirs=ids.filter(n=>n%2!==me-1&&docs["d"+n]);
-    h+=theirs.map(n=>`<div class="card"><canvas data-pic="${n}" width="300" height="300"></canvas>${docs["e"+n]?`<span class="ok">${esc(WORDS[n][0])} +3</span>`:`<div class="pin"><input id="q${n}" maxlength="40" autocomplete="off" placeholder="What is it?"><button data-act="art" data-n="${n}">Guess</button></div>`}</div>`).join("")||`<p class="mute">Nothing to guess yet.</p>`;
+    h+=theirs.map(n=>`<div class="card"><canvas data-pic="${n}" width="300" height="300"></canvas>${docs["e"+n]?`<span class="ok">${esc(docs["d"+n].ans)} +3</span>`:`<div class="pin"><input id="q${n}" maxlength="40" autocomplete="off" placeholder="What is it?"><button data-act="art" data-n="${n}">Guess</button></div>`}</div>`).join("")||`<p class="mute">Nothing to guess yet.</p>`;
     h+=`<p class="mute">Your drawings guessed: ${ids.filter(n=>n%2===me-1&&docs["e"+n]).length} of ${ids.filter(n=>n%2===me-1&&docs["d"+n]).length}</p>`;
     if(box.dataset.h===h&&box.firstChild) return;
     box.dataset.h=h;box.innerHTML=h;
@@ -242,9 +242,10 @@ app.addEventListener("click",async e=>{
     if(await put("c"+d.n,{text:t,full,by:me})){say(full?"Full name! +3":"Partly right! +2");patch()}}
   else if(d.act==="wipe"){const c=$("#pad");delete draft[c.dataset.n];paint(c,[])}
   else if(d.act==="send"){const n=$("#pad").dataset.n;if(!draft[n])return say("Draw something first!");
-    if(await put("d"+n,{pic:JSON.stringify(draft[n]),by:me})){say("Sent! Let your partner guess.");patch()}}
+    const ans=$("#qa"+n).value.trim();if(!norm(ans))return say("Write the correct answer first.");
+    if(await put("d"+n,{pic:JSON.stringify(draft[n]),ans,by:me})){say("Sent! Let your partner guess.");patch()}}
   else if(d.act==="art"){const t=$("#q"+d.n).value.trim();if(!t)return;
-    if(!WORDS[d.n].some(w=>norm(w)===norm(t)))return say("Not quite, try again!");
+    const k=x=>norm(x.replace(/^(a|an|the) /i,""));if(k(t)!==k(docs["d"+d.n].ans))return say("Not quite, try again!");
     if(await put("e"+d.n,{by:me})){say("Got it! +3");patch()}}
   else if(d.act==="guess"){const t=$("#q"+d.n).value.trim(),k=x=>norm(x).replace(/^the/,"");if(!t)return;
     if(!MOVIES[d.n][1].some(x=>k(x)===k(t)))return say("Not quite, try again!");

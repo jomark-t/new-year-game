@@ -14,7 +14,7 @@ const send = (res, code, obj) => { res.writeHead(code, { "content-type": "applic
 const save = () => { fs.writeFileSync(dbFile + ".tmp", JSON.stringify(docs)); fs.renameSync(dbFile + ".tmp", dbFile); };
 const body = req => new Promise((ok, no) => {
   let t = "";
-  req.on("data", c => { t += c; if (t.length > 5000) req.destroy(); });
+  req.on("data", c => { t += c; if (t.length > 60000) req.destroy(); });
   req.on("end", () => { try { ok(JSON.parse(t)); } catch (e) { no(e); } });
 });
 

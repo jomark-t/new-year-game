@@ -1,16 +1,22 @@
-app = "jomark-maxine-quest"   # change if the name is taken
-primary_region = "sin"
+# fly.toml app configuration file generated for new-year-game on 2026-12-31T17:02:55Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
+app = 'new-year-game'
+primary_region = 'iad'
+
+[build]
 [[mounts]]
-  source = "data"
-  destination = "/data"
+  source = 'data'
+  destination = '/data'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "off"
+  auto_stop_machines = 'off'
   min_machines_running = 1
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'

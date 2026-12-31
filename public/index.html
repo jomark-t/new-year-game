@@ -65,7 +65,7 @@ const svg=(d,l)=>`<svg class="cat" viewBox="0 0 160 130" role="img" aria-label="
 const PARTY=svg('<path d="M45 62 40 34l24 13q16-5 32 0l24-13-5 28q9 14 4 30-10 25-39 25t-39-25q-5-16 4-30z"/><path d="M68 44 82 8l14 37M75 27l15 3"/><circle cx="82" cy="6" r="4"/><path d="M58 74q6-8 12 0M90 74q6-8 12 0M74 88q6 7 6 0 0 7 6 0M22 80l24 5M22 96l24-4M138 80l-24 5M138 96l-24-4"/><path d="M18 30l8 8M14 52h11M142 30l-8 8M146 52h-11"/>',"Cat in a party hat");
 const MUG=svg('<path d="M35 66h82l-7 50q-2 8-10 8H52q-8 0-10-8zM117 76q27-2 22 17-4 14-27 12"/><path d="M50 66q-8-14-2-28l-1-24 20 14q9-3 18 0l20-14-1 24q7 14-2 28"/><path d="M62 45h9M82 45h9M72 54q4 5 5 0 1 5 5 0M57 66v9q5 6 11 0v-9M86 66v9q5 6 11 0v-9"/>',"Cat sitting in a mug");
 const unlockAt=h=>Date.parse("2027-01-01T"+String(h).padStart(2,"0")+":00:00+08:00");
-const DEFPRIZES=[[60,"Coffee date"],[110,"Snack run together"],[160,"Massage for each other"],[200,"Grand prize: a date we plan for January"]];
+const DEFPRIZES=[[60,"Dress Up Diner"],[110,"Shooting Range"],[160,"Pamper Day"],[200,"Travel!!!"]];
 
 let docs={},db=null,me=null,view="home",gi=0,flash="";
 const $=s=>document.querySelector(s),app=$("#app");
@@ -92,7 +92,7 @@ async function sync(){
 const say=t=>{flash=t;const m=$("#msg");if(m)m.textContent=t};
 const P=n=>docs["player-"+n]&&{...docs["player-"+n],name:NAMES[n]};
 const all=pre=>Object.keys(docs).filter(k=>k.startsWith(pre)).map(k=>({id:k,...docs[k]}));
-const prizes=()=>docs.config?.prizes||DEFPRIZES;
+const prizes=()=>DEFPRIZES;
 function score(who){
   let s=0;
   GAMES.forEach((g,i)=>{
@@ -116,12 +116,10 @@ function screen(){
     out+=`<div class="hero">${MUG}<div class="hand">Team score</div><div class="big score">${t}</div><div class="bar"><i style="width:${Math.min(100,t/max*100)}%"></i></div>
     <div class="hand">Jomark + Maxine, one team</div>
     <ul>${ps.map(p=>`<li>${t>=p[0]?"🎁":"🔒"} <span class="${t>=p[0]?"ok":""}">${p[0]} pts</span> ${esc(p[1])}</li>`).join("")}</ul>
-    <button class="alt" data-act="prizes">Edit prizes</button></div><h2>Today's Menu</h2>`;
+    </div><h2>Today's Menu</h2>`;
     GAMES.forEach((g,i)=>{const open=Date.now()>=unlockAt(g.h),left=unlockAt(g.h)-Date.now();
       const top=g.type==="list"?g.cap*g.pts*2:g.type==="quiz"?QUIZ.length*2:g.type==="movie"?MOVIES.length*2:g.type==="draw"?WORDS.length*3:g.type==="toon"?TOONS.length*3:g.type==="food"?FOOD.length*3:QS.length*5;
       out+=`<div class="card"><div class="menu"><b class="hand">${g.t}</b><i></i><b>${top} pts</b></div><div class="row"><span class="mute">${g.h>12?g.h-12+" PM":g.h===12?"12 NN":g.h+" AM"}${open?" · Now serving":" · in "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m"}</span><button data-act="play" data-i="${i}" ${open?"":"disabled"}>${open?"Play":"🔒"}</button></div></div>`});
-  }else if(view==="prizes"){
-    out+=`<div class="card"><h2>Our prizes</h2>${prizes().map((p,i)=>`<label class="mute">At ${p[0]} points<input id="pz${i}" maxlength="80" value="${esc(p[1])}"></label>`).join("")}<button data-act="savepz">Save prizes</button> <button class="alt" data-act="home">Back</button></div>`;
   }else{
     const g=GAMES[gi];
     out+=`<button class="alt" data-act="home">← All games</button><div class="card"><h2>${g.t}</h2><p class="hand">${g.d}</p><p>Team score: <b id="ts"></b></p>`;
@@ -230,10 +228,7 @@ app.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;const d=b.dataset;
   if(d.act==="out"){me=token=null;session();docs={};last="";go("home")}
   else if(d.act==="home")go("home");
-  else if(d.act==="prizes")go("prizes");
   else if(d.act==="play"){gi=+d.i;go("game")}
-  else if(d.act==="savepz"){const prizesNew=prizes().map((p,i)=>({0:p[0],1:$("#pz"+i).value.trim()||p[1]}));
-    if(await put("config",{prizes:prizesNew}))go("home")}
   else if(d.act==="ok"){const {id,...a}=docs[d.id]?{id:d.id,...docs[d.id]}:{};if(a.by&&await put(id,{...a,ok:true}))patch()}
   else if(d.act==="pick"){if(!docs[d.pre+d.n]&&await put(d.pre+d.n,{pick:d.o,by:me}))patch()}
   else if(d.act==="toon"){const t=$("#q"+d.n).value.trim(),c=TOONS[d.n],is=l=>l.some(x=>norm(x)===norm(t));if(!t)return;

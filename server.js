@@ -1,6 +1,5 @@
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
-const { PIN1, PIN2, PORT = 8080, DATA_DIR = "/data" } = process.env;
-if (!PIN1 || !PIN2) { console.error("Set PIN1 and PIN2 first: fly secrets set PIN1=.... PIN2=...."); process.exit(1); }
+const { PIN1 = "9999", PIN2 = "1111", PORT = 8080, DATA_DIR = "/data" } = process.env;
 const NAMES = { 1: "Jomark", 2: "Maxine" }, PINS = { 1: PIN1, 2: PIN2 };
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const dbFile = path.join(DATA_DIR, "db.json");

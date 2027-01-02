@@ -33,6 +33,7 @@ ul{list-style:none;padding:0;margin:8px 0}li{padding:8px 0;border-top:2px dotted
 .food{display:block;width:200px;max-width:100%;margin:0 auto 6px;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .emo{font-size:52px;text-align:center}
 canvas{display:block;width:100%;max-width:300px;margin:8px auto;border:2px dashed var(--blue);border-radius:16px;background:#fffaf1}#pad{touch-action:none}
+.grats{text-align:center}.grats li{text-align:left}
 #msg{position:sticky;top:0;background:var(--cream);min-height:22px;font-weight:700}
 </style>
 </head>
@@ -117,6 +118,11 @@ function screen(){
   let out=`<div class="row"><b class="hand">Hi, ${esc(P(me).name)}!</b><button class="alt" data-act="out">Log out</button></div>
   <div class="mute">Synced across your phones</div>`;
   if(view==="home"){
+    if(GAMES.every((g,i)=>stats(i).done)){
+      const won=ps.filter(p=>t>=p[0]),top=GAMES.reduce((a,g,i)=>a+stats(i).max,0);
+      out+=`<div class="card grats">${PARTY}<h2>Congratulations!</h2><p class="hand">Jomark + Maxine, you finished the New Year Quest with <b>${t}</b> of ${top} points!</p>
+      ${won.length?`<p class="mute">Milestones earned</p><ul>${won.map(p=>`<li>🎉 <span class="ok">${p[0]} pts</span> <b>${esc(p[1])}</b></li>`).join("")}</ul>`:`<p class="hand">You played it together, and that counts. Happy New Year!</p>`}</div>`;
+    }
     out+=`<div class="hero">${MUG}<div class="hand">Team score</div><div class="big score">${t}</div><div class="bar"><i style="width:${Math.min(100,t/max*100)}%"></i></div>
     <div class="hand">Jomark + Maxine, one team</div>
     <ul>${ps.map(p=>`<li>${t>=p[0]?"🎁":"🔒"} <span class="${t>=p[0]?"ok":""}">${p[0]} pts</span> ${esc(p[1])}</li>`).join("")}</ul>

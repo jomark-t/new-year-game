@@ -34,6 +34,8 @@ ul{list-style:none;padding:0;margin:8px 0}li{padding:8px 0;border-top:2px dotted
 .emo{font-size:52px;text-align:center}
 canvas{display:block;width:100%;max-width:300px;margin:8px auto;border:2px dashed var(--blue);border-radius:16px;background:#fffaf1}#pad{touch-action:none}
 .grats{text-align:center}.grats li{text-align:left}
+.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px 0 0}.swipe>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:8px 0 12px}.dots button{width:12px;height:12px;padding:0;background:transparent}.dots button.on{background:var(--blue)}.dots span{width:100%;text-align:center}
 #msg{position:sticky;top:0;background:var(--cream);min-height:22px;font-weight:700}
 </style>
 </head>
@@ -118,7 +120,9 @@ function screen(){
   let out=`<div class="row"><b class="hand">Hi, ${esc(P(me).name)}!</b><button class="alt" data-act="out">Log out</button></div>
   <div class="mute">Synced across your phones</div>`;
   if(view==="home"){
-    if(GAMES.every((g,i)=>stats(i).done)){
+    const finished=GAMES.every((g,i)=>stats(i).done);
+    if(finished){
+      out+=`<div class="swipe">`;
       const won=ps.filter(p=>t>=p[0]),top=GAMES.reduce((a,g,i)=>a+stats(i).max,0);
       out+=`<div class="card grats">${PARTY}<h2>Congratulations!</h2><p class="hand">Jomark + Maxine, you finished the New Year Quest with <b>${t}</b> of ${top} points!</p>
       ${won.length?`<p class="mute">Milestones earned</p><ul>${won.map(p=>`<li>🎉 <span class="ok">${p[0]} pts</span> <b>${esc(p[1])}</b></li>`).join("")}</ul>`:`<p class="hand">You played it together, and that counts. Happy New Year!</p>`}</div>`;
@@ -126,7 +130,9 @@ function screen(){
     out+=`<div class="hero">${MUG}<div class="hand">Team score</div><div class="big score">${t}</div><div class="bar"><i style="width:${Math.min(100,t/max*100)}%"></i></div>
     <div class="hand">Jomark + Maxine, one team</div>
     <ul>${ps.map(p=>`<li>${t>=p[0]?"🎁":"🔒"} <span class="${t>=p[0]?"ok":""}">${p[0]} pts</span> ${esc(p[1])}</li>`).join("")}</ul>
-    </div><h2>Today's Menu</h2>`;
+    </div>`;
+    if(finished) out+=`</div><div class="dots"><button data-act="slide" data-n="0" aria-label="Congratulations"></button><button data-act="slide" data-n="1" aria-label="Team score"></button><span class="mute">Swipe to see your score</span></div>`;
+    out+=`<h2>Today's Menu</h2>`;
     GAMES.forEach((g,i)=>{const open=Date.now()>=unlockAt(g.h),left=unlockAt(g.h)-Date.now();
       const r=stats(i);
       out+=`<div class="card"><div class="menu"><b class="hand">${g.t}</b><i></i><b>${r.max} pts</b></div>${open?`<div>${status(i)}</div>`:""}<div class="row"><span class="mute">${g.h>12?g.h-12+" PM":g.h===12?"12 NN":g.h+" AM"}${open?(r.done?"":" · Now serving"):" · in "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m"}</span>${r.done?"":`<button data-act="play" data-i="${i}" ${open?"":"disabled"}>${open?"Play":"🔒"}</button>`}</div></div>`});
@@ -137,6 +143,8 @@ function screen(){
     out+=`<p id="msg" role="status">${esc(flash)}</p><div id="list"></div></div>`;
   }
   app.innerHTML=out; if(view==="game") patch();
+  const sw=$(".swipe");
+  if(sw){sw.scrollLeft=slide*sw.clientWidth;dots();sw.addEventListener("scroll",()=>{slide=Math.round(sw.scrollLeft/sw.clientWidth);dots()})}
 }
 function patch(){
   const g=GAMES[gi];$("#ts").textContent=score();$("#st").innerHTML=status(gi);
@@ -207,6 +215,8 @@ app.addEventListener("pointermove",e=>{if(!pen)return;const [x,y]=spot(pen.c,e),
   if(Math.hypot(x-l[l.length-2],y-l[l.length-1])<3||JSON.stringify(draft[pen.c.dataset.n]).length>30000)return;
   l.push(x,y);paint(pen.c,draft[pen.c.dataset.n])});
 ["pointerup","pointercancel"].forEach(t=>app.addEventListener(t,()=>{if(pen){pen=null;if(view==="game")patch()}}));
+let slide=0;
+const dots=()=>document.querySelectorAll(".dots button").forEach((b,n)=>b.classList.toggle("on",n===slide));
 function loginScreen(){
   document.body.className="blue";app.innerHTML=`<div class="hero">${PARTY}<h1>New<br>Year<br>Quest</h1><p class="hand">Come for the games,<br>stay for the kilig</p></div>`+[1,2].map(n=>{const p=P(n);
     return `<form class="card" data-n="${n}"><h2>${NAMES[n]}</h2>
@@ -236,7 +246,8 @@ app.addEventListener("submit",async e=>{
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".card .pin")&&!e.target.closest("form"))e.target.nextElementSibling.click()});
 app.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;const d=b.dataset;
-  if(d.act==="out"){me=token=null;session();docs={};last="";go("home")}
+  if(d.act==="slide"){const sw=$(".swipe");sw.scrollTo({left:+d.n*sw.clientWidth,behavior:"smooth"})}
+  else if(d.act==="out"){slide=0;me=token=null;session();docs={};last="";go("home")}
   else if(d.act==="home")go("home");
   else if(d.act==="play"){gi=+d.i;go("game")}
   else if(d.act==="ok"){const {id,...a}=docs[d.id]?{id:d.id,...docs[d.id]}:{};if(a.by&&await put(id,{...a,ok:true}))patch()}

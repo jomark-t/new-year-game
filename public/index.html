@@ -36,6 +36,7 @@ canvas{display:block;width:100%;max-width:300px;margin:8px auto;border:2px dashe
 .grats{text-align:center}.grats li{text-align:left}
 .swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px 0 0}.swipe>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:8px 0 12px}.dots button{width:12px;height:12px;padding:0;background:transparent}.dots button.on{background:var(--blue)}.dots span{width:100%;text-align:center}
+[role="button"]{cursor:pointer}
 #msg{position:sticky;top:0;background:var(--cream);min-height:22px;font-weight:700}
 </style>
 </head>
@@ -135,7 +136,7 @@ function screen(){
     out+=`<h2>Today's Menu</h2>`;
     GAMES.forEach((g,i)=>{const open=Date.now()>=unlockAt(g.h),left=unlockAt(g.h)-Date.now();
       const r=stats(i);
-      out+=`<div class="card"><div class="menu"><b class="hand">${g.t}</b><i></i><b>${r.max} pts</b></div>${open?`<div>${status(i)}</div>`:""}<div class="row"><span class="mute">${g.h>12?g.h-12+" PM":g.h===12?"12 NN":g.h+" AM"}${open?(r.done?"":" · Now serving"):" · in "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m"}</span>${r.done?"":`<button data-act="play" data-i="${i}" ${open?"":"disabled"}>${open?"Play":"🔒"}</button>`}</div></div>`});
+      out+=`<div class="card"${r.done?` data-act="play" data-i="${i}" role="button" tabindex="0"`:""}><div class="menu"><b class="hand">${g.t}</b><i></i><b>${r.max} pts</b></div>${open?`<div>${status(i)}</div>`:""}<div class="row"><span class="mute">${g.h>12?g.h-12+" PM":g.h===12?"12 NN":g.h+" AM"}${open?(r.done?"":" · Now serving"):" · in "+Math.floor(left/36e5)+"h "+Math.floor(left%36e5/6e4)+"m"}</span>${r.done?`<b>Tap to view ›</b>`:`<button data-act="play" data-i="${i}" ${open?"":"disabled"}>${open?"Play":"🔒"}</button>`}</div></div>`});
   }else{
     const g=GAMES[gi];
     out+=`<button class="alt" data-act="home">← All games</button><div class="card"><h2>${g.t}</h2><p class="hand">${g.d}</p><p>Team score: <b id="ts"></b></p><p id="st"></p>`;
@@ -244,8 +245,9 @@ app.addEventListener("submit",async e=>{
   }catch(e){say("No connection. Try again.")}
 });
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".card .pin")&&!e.target.closest("form"))e.target.nextElementSibling.click()});
+app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches('[role="button"]')){e.preventDefault();e.target.click()}});
 app.addEventListener("click",async e=>{
-  const b=e.target.closest("button[data-act]");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("[data-act]");if(!b)return;const d=b.dataset;
   if(d.act==="slide"){const sw=$(".swipe");sw.scrollTo({left:+d.n*sw.clientWidth,behavior:"smooth"})}
   else if(d.act==="out"){slide=0;me=token=null;session();docs={};last="";go("home")}
   else if(d.act==="home")go("home");
